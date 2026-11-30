@@ -1,0 +1,107 @@
+# POST /api/links -> 201 (автогенерація коду)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://nodejs.org"
+}'
+
+# POST /api/links -> 201 (власний alias)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com", "alias": "express"
+}'
+
+# POST /api/links -> 409 (конфлікт)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com", "alias": "express"
+}'
+
+# POST /api/links -> 400 (невалідні дані)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "not-a-url"
+}'
+
+# GET /api/links -> 200 (список створених посилань)
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# GET /api/links/{code} -> 200 (повна інформація про посилання)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/express' \
+  -H 'accept: */*'
+
+# GET /api/links/{code} -> 404 (неіснуючий код)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/unknown123' \
+  -H 'accept: */*'
+
+# GET /{code} -> 302 (перехід за посиланням)
+curl -X 'GET' \
+  'http://localhost:8080/express' \
+  -H 'accept: */*'
+
+# GET /{code} -> 404 (неіснуючий код)
+curl -X 'GET' \
+  'http://localhost:8080/unknown123' \
+  -H 'accept: */*'
+
+# PATCH /api/links/{code} -> 200 (зміна оригінального посилання)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+# PATCH /api/links/{code} -> 400 (невалідні дані)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "ftp://invalid"
+}'
+
+# PATCH /api/links/{code} -> 404 (неіснуючий код)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/unknown123' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://expressjs.com/en/5x/api.html"
+}'
+
+# DELETE /api/links/{code} -> 204 (видалення посилання)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/W1thps' \
+  -H 'accept: */*'
+
+# DELETE /api/links/{code} -> 404 (видалення неіснуючого посилання)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/W1thps' \
+  -H 'accept: */*'
+
+# GET /health -> 200 (перевірка стану сервера)
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# GET /health -> 503 (втрата з'єднання з базою даних)
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
