@@ -35,4 +35,36 @@ app.get('/health', async (req, res) => {
 // Маршрути керування посиланнями
 app.use('/api/links', linksRouter);
 
+// Перехід за коротким посиланням з атомарним підрахунком кліків
+app.get('/:code', async (req, res, next) => {
+  try {
+    const row = await db.oneOrNone(
+      'UPDATE links SET clicks = clicks + 1 WHERE code = $1 RETURNING original_url',
+      [req.params.code]
+    );
+
+    if (!row) {
+      return res.status(404).json({ error: 'Link not found' });
+    }
+
+    return res.redirect(302, row.original_url);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Обробка невідомих маршрутів (404)
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Глобальний обробник помилок
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  console.error(err);
+  return res.status(500).json({ error: 'Server error' });
+});
+
 module.exports = app;
